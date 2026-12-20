@@ -251,7 +251,8 @@ main {
 .segmented button { border: 0; background: transparent; border-radius: 8px; padding: 6px 10px; font-size: 14px; font-weight: 600; color: var(--ink-2); min-height: 34px; }
 .segmented button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); }
 .chart { position: relative; }
-.chart svg { width: 100%; height: 190px; overflow: visible; touch-action: pan-y; }
+.chart svg { width: 100%; height: 190px; overflow: visible; touch-action: pan-y; outline: none; }
+.chart svg:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
 .chart .gridline { stroke: var(--grid); stroke-width: 1; }
 .chart .baseline { stroke: var(--axis); stroke-width: 1; }
 .chart .tick { fill: var(--ink-2); font-size: 11px; font-variant-numeric: tabular-nums; }
