@@ -1,0 +1,9 @@
+{
+  "name": "reading-streak",
+  "private": true,
+  "type": "module",
+  "description": "Offline reading-streak web app",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}

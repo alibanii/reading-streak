@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Keep a daily reading streak. Time your reading, track books, works offline.">
+  <meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Reading">
+  <title>Reading Streak</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="main">
+    <!-- TODAY -->
+    <section id="view-today" class="view" aria-labelledby="todayTitle">
+      <header class="page-head">
+        <p class="eyebrow" id="todayDate"></p>
+        <h1 id="todayTitle">Reading Streak</h1>
+      </header>
+
+      <div id="installBanner" class="card banner" hidden>
+        <p><strong>Put this app on your home screen</strong> so it opens like an app and works offline.</p>
+        <div class="row">
+          <button class="btn small" type="button" data-goto="more" data-scroll="installSection">Show me how</button>
+          <button class="btn small ghost" type="button" id="dismissInstall">Not now</button>
+        </div>
+      </div>
+
+      <article class="card streak-card" id="streakCard">
+        <div class="streak-top">
+          <span class="flame" id="flame" aria-hidden="true"></span>
+          <div>
+            <p class="streak-num"><strong id="streakNum">0</strong> <span id="streakUnit">day streak</span></p>
+            <p class="streak-msg" id="streakMsg"></p>
+          </div>
+        </div>
+        <ol class="week-strip" id="weekStrip" aria-label="Last 7 days"></ol>
+        <div class="chips">
+          <button class="chip" type="button" id="freezeChip"></button>
+          <span class="chip" id="bestChip"></span>
+        </div>
+      </article>
+
+      <article class="card goal-card">
+        <div class="goal-row">
+          <div>
+            <p class="label">Today</p>
+            <p class="goal-value" id="todayValue">0 min</p>
+          </div>
+          <p class="goal-status" id="goalStatus"></p>
+        </div>
+        <div class="meter" role="progressbar" aria-label="Progress to today's minimum" aria-valuemin="0" aria-valuemax="100" id="goalMeter"><span id="goalFill"></span></div>
+        <p class="hint" id="goalHint"></p>
+      </article>
+
+      <article class="card book-card" id="bookCard"></article>
+
+      <section class="timer" id="timerIdle" aria-label="Reading timer">
+        <button class="start-btn" type="button" id="startBtn">
+          <span class="start-icon" aria-hidden="true"></span>
+          <span class="start-label">Start reading</span>
+          <span class="start-sub" id="startSub">Just 5 minutes counts</span>
+        </button>
+        <button class="link-btn" type="button" id="logManual">Log reading without the timer</button>
+      </section>
+
+      <section class="timer running" id="timerRunning" aria-label="Reading timer" hidden>
+        <div class="ring-wrap">
+          <svg class="ring" viewBox="0 0 200 200" aria-hidden="true">
+            <circle class="ring-track" cx="100" cy="100" r="88"></circle>
+            <circle class="ring-fill" id="ringFill" cx="100" cy="100" r="88"></circle>
+          </svg>
+          <div class="ring-center">
+            <p class="ring-state" id="timerState">Reading</p>
+            <p class="ring-time" id="timerTime">00:00</p>
+            <p class="ring-book" id="timerBook"></p>
+          </div>
+        </div>
+        <p class="timer-goal" id="timerGoal" aria-live="polite"></p>
+        <div class="timer-actions">
+          <button class="btn big secondary" type="button" id="pauseBtn">Pause</button>
+          <button class="btn big primary" type="button" id="finishBtn">Finish</button>
+        </div>
+      </section>
+
+      <article class="card moment-card" id="momentCard"></article>
+    </section>
+
+    <!-- PROGRESS -->
+    <section id="view-progress" class="view" aria-labelledby="progressTitle" hidden>
+      <header class="page-head">
+        <p class="eyebrow">Time spent reading</p>
+        <h1 id="progressTitle">Progress</h1>
+      </header>
+
+      <div class="stats" id="stats"></div>
+
+      <article class="card chart-card">
+        <div class="card-head">
+          <h2>Minutes per day</h2>
+          <div class="segmented" role="group" aria-label="Range">
+            <button type="button" data-range="7" aria-pressed="true">7 days</button>
+            <button type="button" data-range="30" aria-pressed="false">30 days</button>
+          </div>
+        </div>
+        <p class="hint" id="chartCaption"></p>
+        <div class="chart" id="chart">
+          <svg id="chartSvg" role="img" tabindex="0"></svg>
+          <div class="tooltip" id="chartTip" hidden></div>
+        </div>
+        <details class="table-view">
+          <summary>Show as table</summary>
+          <table id="chartTable"></table>
+        </details>
+      </article>
+
+      <article class="card calendar-card">
+        <div class="card-head">
+          <button class="icon-btn" type="button" id="calPrev" aria-label="Previous month"></button>
+          <h2 id="calTitle"></h2>
+          <button class="icon-btn" type="button" id="calNext" aria-label="Next month"></button>
+        </div>
+        <div class="cal-grid cal-weekdays" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+        <div class="cal-grid" id="calGrid"></div>
+        <ul class="legend" id="calLegend"></ul>
+        <div class="day-detail" id="dayDetail" hidden></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><h2>Recent sessions</h2></div>
+        <ul class="list" id="history"></ul>
+        <button class="link-btn" type="button" id="historyMore" hidden>Show more</button>
+      </article>
+    </section>
+
+    <!-- BOOKS -->
+    <section id="view-books" class="view" aria-labelledby="booksTitle" hidden>
+      <header class="page-head row-head">
+        <div>
+          <p class="eyebrow" id="booksSummary"></p>
+          <h1 id="booksTitle">Books</h1>
+        </div>
+        <button class="btn primary" type="button" id="addBook">Add book</button>
+      </header>
+      <div id="booksLists"></div>
+    </section>
+
+    <!-- MORE -->
+    <section id="view-more" class="view" aria-labelledby="moreTitle" hidden>
+      <header class="page-head">
+        <p class="eyebrow">Settings and help</p>
+        <h1 id="moreTitle">More</h1>
+      </header>
+
+      <article class="card">
+        <h2>Daily minimum</h2>
+        <p class="hint">A day counts when you reach <em>either</em> number. Keep it small: the point is to read every day, not to read a lot. Set one to 0 to switch it off.</p>
+        <div class="field-row">
+          <label class="field">Minutes
+            <input id="setMinutes" type="number" inputmode="numeric" min="0" max="240" step="1">
+          </label>
+          <label class="field">Pages
+            <input id="setPages" type="number" inputmode="numeric" min="0" max="500" step="1">
+          </label>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2>Your reading moment</h2>
+        <p class="hint">Tie reading to something you already do every day. It shows on the Today screen.</p>
+        <label class="field">When and where
+          <input id="setMoment" type="text" maxlength="120" placeholder="After dinner, on the sofa" autocomplete="off">
+        </label>
+      </article>
+
+      <article class="card">
+        <h2>How the streak works</h2>
+        <ul class="rules">
+          <li><strong>Read the minimum</strong> on a day and it counts.</li>
+          <li><strong>Earn a streak freeze</strong> on every 7th day of your streak. You can keep 2.</li>
+          <li><strong>Miss one day</strong> and a freeze is used for you, so the streak survives.</li>
+          <li><strong>Never miss twice.</strong> Two missed days in a row end the streak, freeze or not.</li>
+          <li>Forgot to log? Add it later from the calendar or with “Log reading without the timer”.</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h2>Daily reminder</h2>
+        <p class="hint">Web apps can’t reliably send daily reminders, especially on iPhone. Set a repeating alarm or reminder on your phone at your reading moment, and open this app when it rings.</p>
+      </article>
+
+      <article class="card" id="installSection">
+        <h2>Install on your phone</h2>
+        <div id="installBody"></div>
+      </article>
+
+      <article class="card">
+        <h2>Backup</h2>
+        <p class="hint">Everything is saved only on this phone. Make a backup now and then, and before you clear your browser data or change phones.</p>
+        <p class="hint" id="lastExport"></p>
+        <div class="row">
+          <button class="btn secondary" type="button" id="exportBtn">Save a backup</button>
+          <label class="btn secondary file-btn">Restore a backup<input id="importInput" type="file" accept="application/json,.json"></label>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2>Delete everything</h2>
+        <p class="hint">Removes all books, sessions and settings from this phone.</p>
+        <button class="btn danger" type="button" id="resetBtn">Delete all data</button>
+      </article>
+
+      <p class="footer-note">Reading Streak · works offline · your data never leaves this phone<br><span id="versionText"></span></p>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="Main">
+    <button type="button" data-view="today" aria-current="page"><span class="tab-icon" data-icon="flame"></span><span>Today</span></button>
+    <button type="button" data-view="progress"><span class="tab-icon" data-icon="chart"></span><span>Progress</span></button>
+    <button type="button" data-view="books"><span class="tab-icon" data-icon="book"></span><span>Books</span></button>
+    <button type="button" data-view="more"><span class="tab-icon" data-icon="more"></span><span>More</span></button>
+  </nav>
+
+  <dialog id="sheet" aria-labelledby="sheetTitle"></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
